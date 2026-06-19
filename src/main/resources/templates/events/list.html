@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог мероприятий')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1>Каталог мероприятий</h1>
+    <form action="/events" method="get" class="search-form">
+        <input type="text" name="q" th:value="${query}" placeholder="Поиск по названию или городу..."/>
+        <button type="submit">Искать</button>
+    </form>
+
+    <p th:if="${query != ''}" class="muted">
+        Результаты по запросу: «<span th:text="${query}"></span>»
+    </p>
+
+    <section class="grid">
+        <article th:each="e : ${events}" class="card">
+            <h3><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}"></a></h3>
+            <p class="muted">
+                <span th:text="${e.city}"></span> ·
+                <span th:if="${e.startsAt != null}" th:text="${#temporals.format(e.startsAt, 'dd.MM.yyyy HH:mm')}"></span>
+            </p>
+            <p>
+                <span class="price" th:text="${e.price} + ' MDL'"></span>
+                <span class="muted" th:text="'осталось: ' + (${e.ticketsTotal} - ${e.ticketsSold})"></span>
+            </p>
+        </article>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

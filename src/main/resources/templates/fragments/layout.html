@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} ?: 'Events — учебная незащищённая версия'"></title>
+    <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+
+<header th:fragment="header" class="navbar">
+    <div class="container nav-content">
+        <a class="brand" href="/">Events <span class="brand-tag">vuln</span></a>
+        <nav>
+            <a href="/events">Каталог</a>
+            <a th:if="${currentUser != null}" href="/orders">Мои заказы</a>
+            <a th:if="${currentUser != null}" href="/profile">Профиль</a>
+            <a th:if="${currentRole != null and (currentRole == 'ORGANIZER' or currentRole == 'ADMIN')}"
+               href="/events/new">Создать мероприятие</a>
+        </nav>
+        <div class="auth">
+            <span th:if="${currentUser != null}">
+                <span th:text="${currentUser}"></span>
+                <a href="/logout">Выход</a>
+            </span>
+            <span th:unless="${currentUser != null}">
+                <a href="/login">Вход</a>
+                <a href="/register" class="btn-link">Регистрация</a>
+            </span>
+        </div>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container">
+        <span>Events Demo — учебная <strong>незащищённая</strong> версия для дипломной работы.</span>
+        <span>Е. Кучковская, USM FMI, 2026</span>
+    </div>
+</footer>
+
+</body>
+</html>

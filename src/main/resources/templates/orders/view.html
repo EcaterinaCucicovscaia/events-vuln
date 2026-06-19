@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Заказ #' + ${order.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <a href="/orders" class="muted">← к заказам</a>
+    <h1>Заказ #<span th:text="${order.id}"></span></h1>
+    <dl class="kv">
+        <dt>Мероприятие</dt>
+        <dd><a th:href="@{/events/{id}(id=${order.event.id})}" th:text="${order.event.title}"></a></dd>
+        <dt>Покупатель</dt>
+        <dd th:text="${order.user.username}"></dd>
+        <dt>Количество</dt>
+        <dd th:text="${order.quantity}"></dd>
+        <dt>Сумма</dt>
+        <dd th:text="${order.total} + ' MDL'"></dd>
+        <dt>Статус</dt>
+        <dd th:text="${order.status}"></dd>
+        <dt>Дата</dt>
+        <dd th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></dd>
+    </dl>
+
+    <p class="muted small">
+        REST: <a th:href="@{/api/orders/{id}(id=${order.id})}" target="_blank">/api/orders/<span th:text="${order.id}"></span></a>
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

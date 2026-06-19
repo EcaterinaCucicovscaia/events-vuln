@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow">
+    <h1>Вход</h1>
+    <p th:if="${error}" class="alert error" th:text="${error}"></p>
+    <p th:if="${info}" class="alert info" th:text="${info}"></p>
+    <form action="/login" method="post" class="form">
+        <label>Имя пользователя
+            <input type="text" name="username" required autofocus/>
+        </label>
+        <label>Пароль
+            <input type="password" name="password" required/>
+        </label>
+        <button type="submit">Войти</button>
+    </form>
+    <p class="muted">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    <p class="muted small">Тестовые пользователи: alice/alice123, bob/bob123, organizer/org123, admin/admin</p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

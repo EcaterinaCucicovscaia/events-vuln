@@ -1,0 +1,60 @@
+server:
+  port: 8090
+  # УЯЗВИМО: cookie сессии без HttpOnly/Secure (CWE-1004, CWE-614).
+  # SameSite=Lax — слабее, чем рекомендуемый Strict, но позволяет cookie работать на http.
+  # (SameSite=None в современных браузерах требует Secure → cookie бы отбрасывался при работе на http;
+  # для демонстрации это показано в комментарии, а в работающей конфигурации стоит Lax.)
+  # В защищённой версии: HttpOnly=true, Secure=true (HTTPS), SameSite=Strict.
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        http-only: false
+        secure: false
+        same-site: lax
+        name: JSESSIONID
+      timeout: 30m
+
+spring:
+  application:
+    name: events-vuln
+  datasource:
+    url: jdbc:h2:file:./data/events;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+    show-sql: false
+  h2:
+    console:
+      # УЯЗВИМО: H2 console доступна без аутентификации — раскрытие БД (CWE-200, OWASP A05:2025).
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  thymeleaf:
+    cache: false
+
+# УЯЗВИМО: Spring Boot Actuator выставляет ВСЕ эндпоинты без аутентификации, включая /actuator/env,
+# раскрывающий конфигурацию приложения и переменные окружения (CWE-200, A05:2025 Security Misconfiguration).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    env:
+      show-values: ALWAYS
+    configprops:
+      show-values: ALWAYS
+
+logging:
+  level:
+    org.springframework: INFO
+    md.usm.events: DEBUG
+    org.hibernate.SQL: WARN

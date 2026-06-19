@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <a href="/events" class="muted">← к каталогу</a>
+    <article class="event-page">
+        <h1 th:text="${event.title}"></h1>
+        <p class="muted">
+            <span th:text="${event.city}"></span> ·
+            <span th:text="${#temporals.format(event.startsAt, 'dd.MM.yyyy HH:mm')}"></span>
+        </p>
+
+        <!--
+            УЯЗВИМО: th:utext выводит описание без экранирования HTML.
+            Если организатор разместит в описании <script>...</script>, скрипт выполнится в браузере посетителя.
+            CWE-79 Stored XSS, OWASP A05:2025 Injection.
+            В защищённой версии заменяется на th:text + OWASP Java HTML Sanitizer.
+        -->
+        <div class="event-desc" th:utext="${event.description}"></div>
+
+        <div class="purchase">
+            <p>
+                <span class="price-big" th:text="${event.price} + ' MDL'"></span>
+                <span class="muted" th:text="'осталось: ' + (${event.ticketsTotal} - ${event.ticketsSold})"></span>
+            </p>
+            <form action="/orders/buy" method="post" class="buy-form" th:if="${currentUser != null}">
+                <input type="hidden" name="eventId" th:value="${event.id}"/>
+                <!--
+                    УЯЗВИМО: цена передаётся скрытым полем формы и в OrderService используется без перепроверки.
+                    Tampering — категория T в STRIDE, OWASP A04:2025 / A08:2025.
+                -->
+                <input type="hidden" name="price" th:value="${event.price}"/>
+                <label>Кол‑во: <input type="number" name="quantity" min="1" max="10" value="1"/></label>
+                <button type="submit">Купить</button>
+            </form>
+            <p th:unless="${currentUser != null}" class="muted">
+                <a href="/login">Войдите</a>, чтобы купить билет.
+            </p>
+        </div>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

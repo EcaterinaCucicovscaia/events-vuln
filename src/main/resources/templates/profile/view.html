@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профиль')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow">
+    <h1>Профиль</h1>
+    <p th:if="${info}" class="alert info" th:text="${info}"></p>
+    <dl class="kv">
+        <dt>Имя пользователя</dt><dd th:text="${user.username}"></dd>
+        <dt>Email</dt><dd th:text="${user.email}"></dd>
+        <dt>Роль</dt><dd th:text="${user.role}"></dd>
+    </dl>
+
+    <h2>Сменить пароль</h2>
+    <!--
+        УЯЗВИМО: форма не содержит CSRF-токен.
+        Атакующий может разместить копию этой формы на стороннем сайте
+        и заставить аутентифицированного пользователя сменить пароль на чужой.
+    -->
+    <form action="/profile/password" method="post" class="form">
+        <label>Новый пароль
+            <input type="password" name="newPassword" required minlength="3"/>
+        </label>
+        <button type="submit">Сменить</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
